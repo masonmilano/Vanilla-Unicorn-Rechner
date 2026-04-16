@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Vanilla Unicorn Kasse</title>
+
+<style>
+body {
+    margin: 0;
+    background: radial-gradient(circle at top, #1a0015, #000);
+    color: #ff4dd2;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+h1 {
+    margin-top: 20px;
+    font-size: 32px;
+    text-shadow: 0 0 10px #ff00cc, 0 0 20px #ff00cc;
+}
+
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 30px;
+    gap: 15px;
+}
+
+.item {
+    width: 200px;
+    padding: 15px;
+    border-radius: 12px;
+    background: rgba(255, 0, 204, 0.08);
+    border: 1px solid rgba(255, 0, 204, 0.4);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 0 10px rgba(255, 0, 204, 0.2);
+}
+
+.item:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(255, 0, 204, 0.6);
+}
+
+button {
+    background: linear-gradient(90deg, #ff00cc, #ff4dd2);
+    border: none;
+    padding: 12px 20px;
+    margin-top: 15px;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
+    border-radius: 10px;
+}
+
+.total {
+    margin-top: 20px;
+    font-size: 26px;
+}
+
+textarea {
+    width: 90%;
+    height: 130px;
+    margin-top: 20px;
+    background: #000;
+    color: #0f0;
+    border: 1px solid #ff00cc;
+    padding: 10px;
+}
+
+.footer {
+    margin-top: 20px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Vanilla Unicorn Kasse</h1>
+<h2 id="date"></h2>
+
+<div class="container" id="items"></div>
+
+<div class="total">
+💰 Gesamt: <span id="total">0</span>$
+</div>
+
+<button onclick="generateLog()">🧾 Log erstellen</button>
+<button onclick="resetAll()">🔄 Reset</button>
+
+<textarea id="logOutput" placeholder="Discord Log erscheint hier..."></textarea>
+
+<div class="footer">by Mason Milano</div>
+
+<script>
+const products = [
+    {name: "Bleed Burger", price: 1500, count: 0},
+    {name: "Titty Sandwich", price: 1500, count: 0},
+    {name: "Booty Cheesecake", price: 1500, count: 0},
+    {name: "Candy Drink", price: 2000, count: 0},
+    {name: "Nuts Snack", price: 1500, count: 0},
+    {name: "Special Shot", price: 4000, count: 0},
+    {name: "Champagner", price: 5000, count: 0},
+    {name: "Big Juice", price: 4500, count: 0},
+    {name: "Sweet Juice", price: 4500, count: 0},
+    {name: "Cola", price: 2500, count: 0},
+    {name: "Party Pack", price: 10000, count: 0}
+];
+
+const container = document.getElementById("items");
+const totalDisplay = document.getElementById("total");
+
+let displayedTotal = 0;
+
+function updateDate() {
+    const now = new Date();
+    document.getElementById("date").innerText =
+        "📅 " + now.toLocaleDateString() + " - " + now.toLocaleTimeString();
+}
+setInterval(updateDate, 1000);
+
+function animateTotal(newTotal) {
+    const diff = newTotal - displayedTotal;
+    const step = diff / 20;
+
+    let i = 0;
+    const interval = setInterval(() => {
+        displayedTotal += step;
+        totalDisplay.innerText = Math.floor(displayedTotal);
+
+        i++;
+        if (i >= 20) {
+            displayedTotal = newTotal;
+            totalDisplay.innerText = newTotal;
+            clearInterval(interval);
+        }
+    }, 20);
+}
+
+function render() {
+    container.innerHTML = "";
+    let total = 0;
+
+    products.forEach((p) => {
+        total += p.price * p.count;
+
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+            <b>${p.name}</b><br>
+            Preis: ${p.price}$<br>
+            Anzahl: ${p.count}
+        `;
+
+        div.onclick = () => {
+            p.count++;
+            render();
+        };
+
+        container.appendChild(div);
+    });
+
+    animateTotal(total);
+}
+
+function generateLog() {
+    let log = "📦 **Ausgaben:**\n";
+    let totalMoney = 0;
+    let totalItems = 0;
+
+    products.forEach(p => {
+        if (p.count > 0) {
+            const sum = p.price * p.count;
+            totalMoney += sum;
+            totalItems += p.count;
+
+            log += `- ${p.name} x${p.count} = ${sum}$\n`;
+        }
+    });
+
+    log += `\n📊 **Ausgaben Gesamt:** ${totalItems} Artikel\n`;
+    log += `\n💰 **Einnahmen:** ${totalMoney}$`;
+
+    document.getElementById("logOutput").value = log;
+}
+
+function resetAll() {
+    products.forEach(p => p.count = 0);
+    render();
+    document.getElementById("logOutput").value = "";
+}
+
+render();
+</script>
+
+</body>
+</html>
